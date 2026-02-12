@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Omid Store</title>
+<link rel="stylesheet" href="style/bootstrap.min.css">
+
+<style>
+html, body {
+    height: 100%;
+    transition: background 0.4s, color 0.4s;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ===== THEMES ===== */
+body.dark {
+    background: #121212;
+    color: #ffffff;
+}
+
+body.light {
+    background: #f6f7f9;
+    color: #2b2b2b;
+}
+
+/* TEXT COLORS - LIGHT MODE */
+body.light h1,
+body.light h2,
+body.light h3,
+body.light h4,
+body.light h5 {
+    color: #1f2937; /* dark slate */
+}
+
+body.light p,
+body.light span,
+body.light li {
+    color: #4b5563; /* readable gray */
+}
+
+body.light .text-muted {
+    color: #6b7280 !important;
+}
+
+/* CARDS */
+body.dark .card,
+body.dark aside {
+    background: #1e1e1e;
+}
+
+body.light .card,
+body.light aside {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+}
+
+/* List group */
+body.light .list-group-item {
+    background: #ffffff;
+    color: #374151;
+    border-color: #e5e7eb;
+}
+
+main {
+    flex: 1;
+}
+
+/* ===== UI ===== */
+.card,
+aside {
+    border-radius: 14px;
+}
+
+.btn-yellow {
+    background: #f0ad4e;
+    border: none;
+    color: #000;
+}
+
+.btn-yellow:hover {
+    background: #e69500;
+    color: #101010;
+}
+
+/* ===== MODERN THEME TOGGLE ===== */
+.theme-toggle {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    cursor: pointer;
+}
+
+.toggle-track {
+    width: 74px;
+    height: 36px;
+    background: #1f1f1f;
+    border-radius: 30px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    transition: background 0.35s ease;
+}
+
+.toggle-track .icon {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: #aaa;
+    stroke-width: 1.8;
+    z-index: 2;
+    transition: opacity 0.35s;
+}
+
+.toggle-track .sun {
+    stroke: #f5b301;
+    opacity: 0.4;
+}
+
+.toggle-track .moon {
+    stroke: #bbb;
+}
+
+.toggle-thumb {
+    width: 28px;
+    height: 28px;
+    background: #fff;
+    border-radius: 50%;
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    transition: transform 0.35s cubic-bezier(.4,0,.2,1);
+    box-shadow: 0 6px 14px rgba(0,0,0,.35);
+}
+
+/* LIGHT MODE TOGGLE */
+body.light .toggle-track {
+    background: #e5e7eb;
+}
+
+body.light .toggle-thumb {
+    transform: translateX(38px);
+}
+
+body.light .sun {
+    opacity: 1;
+}
+
+body.light .moon {
+    opacity: 0.3;
+}
+
+/* HEADER & FOOTER */
+header,
+footer {
+    transition: background 0.4s;
+}
+
+body.light header,
+body.light footer {
+    background: #ffffff !important;
+    color: #1f2937;
+    border-bottom: 1px solid #e5e7eb;
+}
+</style>
+</head>
+
+<body class="dark">
+
+<header class="text-center p-3 position-relative">
+    <h1>Omid Store</h1>
+    <p>(Berlin, Germany) - 10% discount on all products!</p>
+
+    <div class="theme-toggle" id="themeSwitch">
+        <div class="toggle-track">
+            <svg class="icon moon" viewBox="0 0 24 24">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3 
+                a7 7 0 0 0 9.8 9.8Z"/>
+            </svg>
+
+            <svg class="icon sun" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="4"/>
+                <line x1="12" y1="1" x2="12" y2="4"/>
+                <line x1="12" y1="20" x2="12" y2="23"/>
+                <line x1="1" y1="12" x2="4" y2="12"/>
+                <line x1="20" y1="12" x2="23" y2="12"/>
+                <line x1="4.2" y1="4.2" x2="6.3" y2="6.3"/>
+                <line x1="17.7" y1="17.7" x2="19.8" y2="19.8"/>
+                <line x1="4.2" y1="19.8" x2="6.3" y2="17.7"/>
+                <line x1="17.7" y1="6.3" x2="19.8" y2="4.2"/>
+            </svg>
+
+            <div class="toggle-thumb"></div>
+        </div>
+    </div>
+</header>
+
+<main class="container-fluid mt-3">
+<div class="row">
+
+    <aside class="col-md-3 order-md-1 order-0 p-3">
+        <h4>Your Cart</h4>
+        <ul class="list-group mb-3" id="cart-items"></ul>
+
+        <p>Subtotal: €<span id="cart-subtotal">0.00</span></p>
+        <p>Discount (10%): €<span id="cart-discount">0.00</span></p>
+        <p><strong>Total: €<span id="cart-total">0.00</span></strong></p>
+
+        <button id="clear-cart" class="btn btn-yellow w-100 mt-2">
+            Clear Cart
+        </button>
+    </aside>
+
+    <section class="col-md-9 order-md-0 order-1 mt-4 mt-md-0">
+        <div class="row g-3" id="product-list"></div>
+    </section>
+
+</div>
+</main>
+
+<footer class="text-center p-3">
+    <p>© 2025 Omid Store</p>
+</footer>
+
+<script>
+const switchBtn = document.getElementById("themeSwitch");
+const body = document.body;
+
+function setTheme(theme) {
+    body.className = theme;
+    localStorage.setItem("theme", theme);
+}
+
+switchBtn.addEventListener("click", () => {
+    setTheme(body.classList.contains("dark") ? "light" : "dark");
+});
+
+setTheme(localStorage.getItem("theme") || "dark");
+
+/* STORE */
+class Product {
+    constructor(id, name, price, category) {
+        this.id = id;
+        this.name = name;
+        this.price = price;
+        this.category = category;
+    }
+}
+
+const products = [
+    new Product(1, "Bluetooth Speaker", 44.99, "Electronics"),
+    new Product(2, "Running Shoes", 80.99, "Sports"),
+    new Product(3, "Coffee Mug", 13.49, "Home"),
+    new Product(4, "Wireless Mouse", 26.99, "Office"),
+    new Product(5, "Smart Watch", 89.99, "Tech"),
+];
+
+const productList = document.getElementById("product-list");
+const cartItems = document.getElementById("cart-items");
+const cartSubtotal = document.getElementById("cart-subtotal");
+const cartDiscount = document.getElementById("cart-discount");
+const cartTotal = document.getElementById("cart-total");
+
+let cart = [];
+
+products.forEach(p => {
+    productList.innerHTML += `
+        <div class="col-12 col-md-4">
+            <div class="card h-100 p-2">
+                <div class="card-body">
+                    <h5>${p.name}</h5>
+                    <p class="text-muted">${p.category}</p>
+                    <p>€${p.price.toFixed(2)}</p>
+                    <button class="btn btn-yellow btn-sm"
+                        onclick="addToCart(${p.id})">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    `;
+});
+
+function addToCart(id) {
+    cart.push(products.find(p => p.id === id));
+    updateCart();
+}
+
+function removeFromCart(i) {
+    cart.splice(i, 1);
+    updateCart();
+}
+
+function updateCart() {
+    cartItems.innerHTML = "";
+    let subtotal = 0;
+
+    cart.forEach((item, i) => {
+        subtotal += item.price;
+        cartItems.innerHTML += `
+            <li class="list-group-item d-flex justify-content-between">
+                ${item.name}
+                <button class="btn btn-sm btn-yellow"
+                    onclick="removeFromCart(${i})">✖</button>
+            </li>`;
+    });
+
+    const discount = subtotal * 0.1;
+    cartSubtotal.textContent = subtotal.toFixed(2);
+    cartDiscount.textContent = discount.toFixed(2);
+    cartTotal.textContent = (subtotal - discount).toFixed(2);
+}
+
+document.getElementById("clear-cart").addEventListener("click", () => {
+    cart = [];
+    updateCart();
+});
+</script>
+
+</body>
+</html>
